@@ -1,0 +1,3258 @@
+/* ============================================================================
+   Habit Casino — Neon Arcade cabinet
+   Scoped entirely under .casino-view-container so nothing leaks into Obsidian.
+   All colors are local variables: the cabinet looks identical in any theme.
+   ========================================================================== */
+
+.casino-view-container {
+    --hc-void: #120a1f;
+    --hc-cabinet: #1e1136;
+    --hc-cabinet-2: #150c28;
+    --hc-edge: #35205c;
+    --hc-pink: #ff4d9d;
+    --hc-cyan: #38e8ff;
+    --hc-text: #e6dcff;
+    --hc-dim: #9385b8;
+
+    --hc-t-common: #8b9ab5;
+    --hc-t-uncommon: #38e8ff;
+    --hc-t-rare: #ff4d9d;
+    --hc-t-epic: #a970ff;
+    --hc-t-legendary: #ffab3d;
+    --hc-t-jackpot: #ffe14d;
+
+    --hc-display: "Bahnschrift", "DIN Alternate", "Oswald", "Arial Narrow",
+        sans-serif-condensed, system-ui, sans-serif;
+    --hc-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Consolas", monospace;
+
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 100%;
+    width: 100%;
+    background: radial-gradient(ellipse at 50% 0%, #1c1033 0%, var(--hc-void) 72%);
+    color: var(--hc-text);
+    font-family: var(--hc-mono);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.casino-view-container,
+.casino-view-container *,
+.casino-view-container *::before,
+.casino-view-container *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none !important;
+}
+
+.casino-view-container button {
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none !important;
+    outline: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+.casino-view-container button:focus,
+.casino-view-container button:focus-visible,
+.casino-view-container button:active {
+    outline: none !important;
+}
+
+/* -------------------------------------------------------------- cabinet -- */
+
+.casino-view-container .hc-panel {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    min-width: 250px;
+    margin: auto 0;
+    padding: 16px 14px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, var(--hc-cabinet) 0%, var(--hc-cabinet-2) 100%);
+    border: 1px solid var(--hc-edge);
+    box-shadow:
+        0 0 0 1px rgba(255, 77, 157, 0.1),
+        0 0 34px rgba(56, 232, 255, 0.08),
+        0 22px 54px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+.casino-view-container .hc-scanlines,
+.casino-view-container .hc-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+.casino-view-container .hc-scanlines {
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.028) 0px,
+        rgba(255, 255, 255, 0.028) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.7;
+}
+
+.casino-view-container .hc-vignette {
+    background: radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.casino-view-container .hc-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 6;
+    border-radius: inherit;
+}
+
+/* ------------------------------------------------------------------ HUD -- */
+
+.casino-view-container .hc-hud {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+        "spins sub crystal"
+        "mode  mode mode";
+    align-items: center;
+    row-gap: 8px;
+    column-gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.casino-view-container .hc-stat {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.casino-view-container .hc-stat-spins {
+    grid-area: spins;
+    justify-self: start;
+}
+
+.casino-view-container .hc-stat-crystal {
+    grid-area: crystal;
+    justify-self: end;
+}
+
+.casino-view-container .hc-stat-col {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.casino-view-container .hc-align-end {
+    align-items: flex-end;
+}
+
+.casino-view-container .hc-stat-value {
+    font-family: var(--hc-display);
+    font-weight: 700;
+    font-size: clamp(16px, 4.5vw, 20px);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.casino-view-container .hc-stat-spins .hc-stat-value {
+    color: var(--hc-cyan);
+    text-shadow: 0 0 12px rgba(56, 232, 255, 0.5);
+}
+
+.casino-view-container .hc-stat-crystal .hc-stat-value {
+    color: var(--hc-pink);
+    text-shadow: 0 0 12px rgba(255, 77, 157, 0.45);
+}
+
+.casino-view-container .hc-stat-label {
+    margin-top: 2px;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--hc-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.casino-view-container .hc-spin-token {
+    color: var(--hc-cyan);
+    filter: drop-shadow(0 0 5px rgba(56, 232, 255, 0.6));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.casino-view-container .hc-spins-icon-svg {
+    display: block;
+    overflow: visible;
+}
+
+.casino-view-container .hc-progress-track {
+    stroke: rgba(56, 232, 255, 0.18);
+}
+
+.casino-view-container .hc-progress-meter {
+    stroke: var(--hc-cyan);
+    filter: drop-shadow(0 0 3px rgba(56, 232, 255, 0.8));
+    transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.casino-view-container .hc-gem {
+    display: flex;
+    filter: drop-shadow(0 0 6px rgba(255, 77, 157, 0.55));
+    animation: hc-gem-idle 3.4s ease-in-out infinite;
+    will-change: transform;
+    flex-shrink: 0;
+}
+
+.casino-view-container .hc-currency-img {
+    object-fit: contain;
+    border-radius: 4px;
+    display: block;
+}
+
+@keyframes hc-gem-idle {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -2px, 0);
+    }
+}
+
+.casino-view-container .hc-gem.is-hit {
+    animation: hc-gem-hit 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes hc-gem-hit {
+    0% {
+        transform: scale(1);
+    }
+    22% {
+        transform: scale(1.55) rotate(-8deg);
+        filter: drop-shadow(0 0 18px rgba(255, 225, 77, 0.9));
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.casino-view-container .hc-mode {
+    grid-area: mode;
+    justify-self: center;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 176px;
+    box-sizing: border-box;
+}
+
+.casino-view-container .hc-mode-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0 !important;
+    background: transparent;
+    color: var(--hc-dim);
+    font-family: var(--hc-mono);
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    touch-action: manipulation;
+}
+
+.casino-view-container .hc-mode-btn:focus,
+.casino-view-container .hc-mode-btn:focus-visible,
+.casino-view-container .hc-mode-btn:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.casino-view-container .hc-mode-btn:not(.is-active):hover,
+.casino-view-container .hc-mode-btn:not(.is-active):active,
+.casino-view-container .hc-mode-btn:not(.is-active):focus {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.casino-view-container .hc-mode-btn:hover {
+    color: var(--hc-text);
+}
+
+.casino-view-container .hc-mode-btn.is-active {
+    color: #14091f;
+    background: linear-gradient(180deg, var(--hc-cyan), #16b8d6) !important;
+    box-shadow: 0 0 10px rgba(56, 232, 255, 0.4) !important;
+}
+
+.casino-view-container .hc-rush-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 6px auto 0 auto;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(239, 68, 68, 0.38));
+    border: 1px solid rgba(249, 115, 22, 0.7);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+    animation: hc-rush-pulse 2s infinite ease-in-out;
+    cursor: default;
+    user-select: none;
+    z-index: 2;
+}
+
+.casino-view-container .hc-rush-timer {
+    font-variant-numeric: tabular-nums;
+    color: #fed7aa;
+    font-weight: 800;
+}
+
+@keyframes hc-rush-pulse {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
+        border-color: rgba(249, 115, 22, 0.6);
+    }
+    50% {
+        box-shadow: 0 0 18px rgba(249, 115, 22, 0.65);
+        border-color: rgba(251, 146, 60, 0.95);
+    }
+}
+
+.status-bar-item.hc-status-bar-rush {
+    color: var(--color-orange, #f97316);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.casino-view-container .hc-hud-sub {
+    grid-area: sub;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    padding: 0;
+}
+
+.casino-view-container .hc-streak {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    box-sizing: border-box;
+    gap: 4px;
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+    font-size: 11px;
+    font-family: var(--hc-display);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--hc-dim);
+    transition: all 0.18s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+}
+
+.casino-view-container .hc-streak.is-zero {
+    opacity: 0.45;
+}
+
+.casino-view-container .hc-streak.is-active {
+    color: #ffab3d;
+}
+
+.casino-view-container .hc-streak-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+}
+
+.casino-view-container .hc-streak-fire {
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.casino-view-container .hc-streak.is-active .hc-streak-fire {
+    filter: drop-shadow(0 0 5px rgba(255, 159, 67, 0.75));
+    animation: hc-fire-flicker 2.4s ease-in-out infinite;
+}
+
+.casino-view-container .hc-streak.is-zero .hc-streak-fire {
+    filter: grayscale(0.8) opacity(0.5);
+}
+
+.casino-view-container .hc-streak-value {
+    display: inline-block;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(0.5px);
+}
+
+@keyframes hc-fire-flicker {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1) translateY(-0.5px);
+    }
+}
+
+.casino-view-container .hc-hud-divider {
+    display: block;
+    width: 1px;
+    height: 13px;
+    background: rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+
+.casino-view-container .hc-mute {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 25px;
+    box-sizing: border-box;
+    border: 0;
+    background: transparent;
+    color: var(--hc-dim);
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.casino-view-container .hc-mute svg {
+    display: block;
+}
+
+.casino-view-container .hc-mute:hover {
+    color: var(--hc-cyan);
+    background: rgba(56, 232, 255, 0.08);
+}
+
+.casino-view-container .hc-mute.is-muted {
+    color: #6b5f85;
+}
+
+/* ---------------------------------------------------------------- stage -- */
+
+.casino-view-container .hc-stage {
+    position: relative;
+    z-index: 3;
+    margin-top: 14px;
+    padding: 16px 12px 14px;
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(56, 232, 255, 0.08), transparent 60%),
+        linear-gradient(180deg, #0d0719 0%, #130c24 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 3px 18px rgba(0, 0, 0, 0.75),
+        0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.casino-view-container .hc-stage::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    pointer-events: none;
+}
+
+.casino-view-container .hc-panel[data-glow] .hc-stage {
+    border-color: color-mix(in srgb, var(--hc-glow) 30%, transparent);
+    box-shadow: 
+        inset 0 2px 14px rgba(0, 0, 0, 0.7),
+        0 0 16px color-mix(in srgb, var(--hc-glow) 30%, transparent),
+        inset 0 0 8px color-mix(in srgb, var(--hc-glow) 30%, transparent);
+}
+
+.casino-view-container .hc-pointer {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid var(--hc-pink);
+    filter: drop-shadow(0 0 6px rgba(255, 77, 157, 0.8));
+    z-index: 4;
+}
+
+/* ticker */
+.casino-view-container .hc-ticker-window {
+    position: relative;
+    overflow: hidden;
+    height: 48px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+        inset 0 5px 10px rgba(0, 0, 0, 0.85),
+        inset 0 -5px 10px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px rgba(0, 0, 0, 0.8);
+    contain: strict;
+}
+
+.casino-view-container .hc-ticker-window::before,
+.casino-view-container .hc-ticker-window::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 32px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.casino-view-container .hc-ticker-window::before {
+    left: 0;
+    background: linear-gradient(90deg, rgba(30, 17, 54, 0.95), transparent);
+}
+
+.casino-view-container .hc-ticker-window::after {
+    right: 0;
+    background: linear-gradient(270deg, rgba(30, 17, 54, 0.95), transparent);
+}
+
+.casino-view-container .hc-ticker-strip {
+    display: flex;
+    gap: 10px;
+    height: 100%;
+    align-items: center;
+    will-change: transform;
+}
+
+.casino-view-container .hc-ticker-cell {
+    flex: 0 0 118px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-family: var(--hc-display);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    border: 1px solid currentColor;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* wheel */
+.casino-view-container .hc-wheel {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    margin: 4px auto 0;
+}
+
+.casino-view-container .hc-wheel-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--hc-edge);
+    box-shadow:
+        0 0 22px rgba(255, 77, 157, 0.2),
+        inset 0 0 26px rgba(0, 0, 0, 0.8);
+    will-change: transform;
+}
+
+.casino-view-container .hc-wheel-seg {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    clip-path: polygon(50% 50%, 50% 0%, 100% 13.4%);
+    background: currentColor;
+    opacity: 0.85;
+}
+
+.casino-view-container .hc-wheel-seg-label {
+    position: absolute;
+    top: 14%;
+    left: 56%;
+    font-family: var(--hc-display);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #0d0719;
+    transform-origin: left center;
+}
+
+.casino-view-container .hc-wheel-hub {
+    position: absolute;
+    inset: 38%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #241640, #120a22);
+    border: 1px solid var(--hc-edge);
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
+}
+
+/* slots */
+.casino-view-container .hc-slots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.casino-view-container .hc-slot-col {
+    position: relative;
+    flex: 1 1 0;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.85);
+    transition: box-shadow 0.2s ease;
+    contain: strict;
+}
+
+.casino-view-container .hc-slot-col::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.25) 26%,
+        transparent 42%,
+        transparent 58%,
+        rgba(0, 0, 0, 0.25) 74%,
+        rgba(0, 0, 0, 0.82) 100%
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+    z-index: 2;
+}
+
+.casino-view-container .hc-slot-col.is-locked {
+    box-shadow:
+        inset 0 0 16px rgba(0, 0, 0, 0.85),
+        0 0 14px rgba(255, 77, 157, 0.45);
+}
+
+.casino-view-container .hc-slot-strip {
+    will-change: transform;
+}
+
+.casino-view-container .hc-slot-cell {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--hc-display);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+}
+
+/* tier colors, shared */
+.casino-view-container [data-tier="common"] {
+    color: var(--hc-t-common);
+}
+.casino-view-container [data-tier="uncommon"] {
+    color: var(--hc-t-uncommon);
+}
+.casino-view-container [data-tier="rare"] {
+    color: var(--hc-t-rare);
+}
+.casino-view-container [data-tier="epic"] {
+    color: var(--hc-t-epic);
+}
+.casino-view-container [data-tier="legendary"] {
+    color: var(--hc-t-legendary);
+}
+.casino-view-container [data-tier="jackpot"] {
+    color: var(--hc-t-jackpot);
+}
+
+/* tier label */
+.casino-view-container .hc-tier-label {
+    margin: 10px 0 8px;
+    text-align: center;
+    font-family: var(--hc-display);
+    font-size: 15px;
+    letter-spacing: 0.3em;
+    min-height: 20px;
+    color: var(--hc-dim);
+    opacity: 0.35;
+}
+
+.casino-view-container .hc-stage[data-tier="common"] .hc-tier-label.is-revealed {
+    color: var(--hc-t-common);
+}
+.casino-view-container .hc-stage[data-tier="uncommon"] .hc-tier-label.is-revealed {
+    color: var(--hc-t-uncommon);
+}
+.casino-view-container .hc-stage[data-tier="rare"] .hc-tier-label.is-revealed {
+    color: var(--hc-t-rare);
+}
+.casino-view-container .hc-stage[data-tier="epic"] .hc-tier-label.is-revealed {
+    color: var(--hc-t-epic);
+}
+.casino-view-container .hc-stage[data-tier="legendary"] .hc-tier-label.is-revealed {
+    color: var(--hc-t-legendary);
+}
+.casino-view-container .hc-stage[data-tier="jackpot"] .hc-tier-label.is-revealed {
+    color: var(--hc-t-jackpot);
+}
+
+.casino-view-container .hc-tier-label.is-revealed {
+    opacity: 1;
+    text-shadow: 0 0 16px currentColor;
+    animation: hc-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes hc-stamp {
+    0% {
+        transform: scale(1.5);
+        opacity: 0;
+        letter-spacing: 0.7em;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+        letter-spacing: 0.3em;
+    }
+}
+
+/* ------------------------------------------------------- number roller -- */
+
+.casino-view-container .hc-roller {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.casino-view-container .hc-roller-gem {
+    display: flex;
+    margin-right: 4px;
+    opacity: 0.85;
+}
+
+.casino-view-container .hc-digit {
+    position: relative;
+    width: 30px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #060310 0%, #150d28 50%, #060310 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.9);
+    transition: box-shadow 0.2s ease;
+    contain: strict;
+}
+
+.casino-view-container .hc-digit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.8) 0%,
+        rgba(0, 0, 0, 0.18) 26%,
+        transparent 45%,
+        transparent 55%,
+        rgba(0, 0, 0, 0.18) 74%,
+        rgba(0, 0, 0, 0.8) 100%
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+    z-index: 2;
+}
+
+.casino-view-container .hc-digit.is-locked {
+    box-shadow:
+        inset 0 0 12px rgba(0, 0, 0, 0.9),
+        0 0 14px rgba(56, 232, 255, 0.45);
+}
+
+.casino-view-container .hc-digit-strip {
+    will-change: transform;
+}
+
+.casino-view-container .hc-digit-cell {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--hc-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(56, 232, 255, 0.45);
+    font-variant-numeric: tabular-nums;
+}
+
+.casino-view-container .hc-digit.is-rolling .hc-digit-cell,
+.casino-view-container .hc-slot-col.is-rolling .hc-slot-cell,
+.casino-view-container .hc-ticker-window.is-rolling .hc-ticker-cell {
+    text-shadow: none;
+}
+
+/* ---------------------------------------------------------------- lever -- */
+
+.casino-view-container .hc-lever {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, #ff6bae 0%, #ff2f89 48%, #c8156a 100%);
+    color: #14091f;
+    font-family: var(--hc-display);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow:
+        0 6px 0 #7d0d42,
+        0 12px 24px rgba(255, 47, 137, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition:
+        transform 0.09s ease,
+        box-shadow 0.12s ease,
+        filter 0.2s ease;
+}
+
+.casino-view-container .hc-lever-label {
+    position: relative;
+    z-index: 2;
+    line-height: 1.15;
+}
+
+.casino-view-container .hc-lever-sub {
+    position: relative;
+    z-index: 2;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    line-height: 1;
+    margin-top: 1px;
+}
+
+.casino-view-container .hc-lever-sub:empty {
+    display: none;
+}
+
+.casino-view-container .hc-lever-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.5) 48%,
+        transparent 66%
+    );
+    transform: translateX(-120%);
+}
+
+.casino-view-container .hc-lever.is-armed .hc-lever-glow {
+    animation: hc-sheen 3.6s ease-in-out infinite;
+}
+
+@keyframes hc-sheen {
+    0%,
+    62% {
+        transform: translateX(-120%);
+    }
+    88%,
+    100% {
+        transform: translateX(120%);
+    }
+}
+
+.casino-view-container .hc-lever.is-armed {
+    animation: hc-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes hc-breathe {
+    0%,
+    100% {
+        box-shadow:
+            0 6px 0 #7d0d42,
+            0 12px 22px rgba(255, 47, 137, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    50% {
+        box-shadow:
+            0 6px 0 #7d0d42,
+            0 12px 30px rgba(255, 47, 137, 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+}
+
+.casino-view-container .hc-lever.is-pulled,
+.casino-view-container .hc-lever:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow:
+        0 1px 0 #7d0d42,
+        0 4px 10px rgba(255, 47, 137, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.casino-view-container .hc-lever:disabled {
+    cursor: default;
+    animation: none;
+}
+
+.casino-view-container .hc-lever.is-empty {
+    background: linear-gradient(180deg, #281d40 0%, #1e1533 100%);
+    color: #b4a5d4;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 4px 0 #130a24,
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ------------------------------------------------------------ cash-in dial -- */
+
+.casino-view-container .hc-cashin {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 4px;
+    padding: 0 2px;
+}
+
+.casino-view-container .hc-cashin-label {
+    font-size: 8px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--hc-dim);
+    white-space: nowrap;
+}
+
+.casino-view-container .hc-cashin-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    flex: 1;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    touch-action: manipulation;
+}
+
+.casino-view-container .hc-cashin-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0px;
+    width: 0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(56, 232, 255, 0.95), rgba(56, 232, 255, 0.62));
+    box-shadow:
+        0 0 12px rgba(56, 232, 255, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition:
+        transform 0.34s cubic-bezier(0.2, 1.4, 0.4, 1),
+        width 0.34s cubic-bezier(0.2, 1.4, 0.4, 1);
+    pointer-events: none;
+    will-change: transform, width;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform-style: preserve-3d;
+    transform-style: preserve-3d;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.casino-view-container .hc-cashin-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none !important;
+    padding: 5px 0;
+    font-family: var(--hc-display);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--hc-dim);
+    cursor: pointer;
+    border-radius: 10px;
+    transition: color 0.18s ease;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    touch-action: manipulation;
+}
+
+.casino-view-container .hc-cashin-btn:hover:not(:disabled),
+.casino-view-container .hc-cashin-btn:focus,
+.casino-view-container .hc-cashin-btn:focus-visible,
+.casino-view-container .hc-cashin-btn:active {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: var(--hc-text);
+}
+
+.casino-view-container .hc-cashin-btn.is-active,
+.casino-view-container .hc-cashin-btn.is-active:focus,
+.casino-view-container .hc-cashin-btn.is-active:active {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #05121a;
+    font-weight: 700;
+}
+
+.casino-view-container .hc-cashin-btn:disabled {
+    opacity: 0.28;
+    cursor: default;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------- rerolls -- */
+
+.casino-view-container .hc-rerolls {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        grid-template-rows 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        margin-top 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.3s ease;
+}
+
+.casino-view-container .hc-rerolls.is-visible {
+    grid-template-rows: 1fr;
+    margin-top: 14px;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.casino-view-container .hc-reroll-inner {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 77, 157, 0.28);
+    background:
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 77, 157, 0.14), transparent 70%),
+        rgba(10, 6, 20, 0.94);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 14px 30px rgba(0, 0, 0, 0.6);
+}
+
+.casino-view-container .hc-reroll-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    padding: 1px 1px 0 1px;
+}
+
+.casino-view-container .hc-reroll-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--hc-pink);
+    text-shadow: 0 0 8px rgba(255, 77, 157, 0.4);
+    text-rendering: optimizeLegibility;
+}
+
+.casino-view-container .hc-reroll-dismiss {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--hc-dim);
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.casino-view-container .hc-reroll-dismiss:hover {
+    color: var(--hc-text);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.casino-view-container .hc-reroll-btn {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    padding: 13px 15px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35));
+    color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.casino-view-container .hc-reroll-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    overflow: visible;
+}
+
+.casino-view-container .hc-reroll-name {
+    font-family: var(--hc-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    line-height: 1.45;
+    overflow: visible;
+    padding-top: 1px;
+}
+
+.casino-view-container .hc-reroll-desc {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+    color: #c4b6df;
+    line-height: 1.3;
+}
+
+.casino-view-container .hc-reroll-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--hc-display);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+}
+
+.casino-view-container .hc-reroll-cost-icon {
+    display: inline-flex;
+    line-height: 0;
+}
+
+.casino-view-container .hc-reroll-swap {
+    border-color: rgba(56, 232, 255, 0.35);
+}
+
+.casino-view-container .hc-reroll-pick {
+    border-color: rgba(255, 77, 157, 0.38);
+}
+
+.casino-view-container .hc-reroll-both,
+.casino-view-container .hc-reroll-keep {
+    border-color: rgba(255, 209, 102, 0.4);
+}
+
+.casino-view-container .hc-reroll-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.3));
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.casino-view-container .hc-reroll-btn:active:not(:disabled) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.35));
+}
+
+.casino-view-container .hc-reroll-btn:disabled,
+.casino-view-container .hc-reroll-btn.is-unaffordable {
+    opacity: 0.4;
+    cursor: default;
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.casino-view-container .hc-reroll-btn.is-unaffordable .hc-reroll-cost {
+    color: var(--hc-red, #ff6b8a);
+}
+
+/* ------------------------------------------------------------- edge glow -- */
+
+.casino-view-container .hc-panel[data-glow]::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    border: 1px solid var(--hc-glow, rgba(255, 255, 255, 0.2));
+    box-shadow:
+        0 0 18px color-mix(in srgb, var(--hc-glow, #fff) 40%, transparent),
+        inset 0 0 22px color-mix(in srgb, var(--hc-glow, #fff) 16%, transparent);
+    opacity: 0.55;
+    transition: opacity 0.4s ease;
+}
+
+.casino-view-container .hc-panel.is-glow-pulse::before {
+    animation: hc-edge-pulse 1s ease-out;
+}
+
+@keyframes hc-edge-pulse {
+    0% {
+        opacity: 1;
+        box-shadow:
+            0 0 46px color-mix(in srgb, var(--hc-glow, #fff) 75%, transparent),
+            inset 0 0 40px color-mix(in srgb, var(--hc-glow, #fff) 32%, transparent);
+    }
+    100% {
+        opacity: 0.55;
+    }
+}
+
+.casino-view-container .hc-panel[data-glow="common"] {
+    --hc-glow: var(--hc-t-common);
+}
+.casino-view-container .hc-panel[data-glow="uncommon"] {
+    --hc-glow: var(--hc-t-uncommon);
+}
+.casino-view-container .hc-panel[data-glow="rare"] {
+    --hc-glow: var(--hc-t-rare);
+}
+.casino-view-container .hc-panel[data-glow="epic"] {
+    --hc-glow: var(--hc-t-epic);
+}
+.casino-view-container .hc-panel[data-glow="legendary"] {
+    --hc-glow: var(--hc-t-legendary);
+}
+.casino-view-container .hc-panel[data-glow="jackpot"] {
+    --hc-glow: var(--hc-t-jackpot);
+}
+
+
+/* --------------------------------------------------------------- footer -- */
+
+.casino-view-container .hc-footer {
+    position: relative;
+    z-index: 3;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.casino-view-container .hc-shop {
+    appearance: none;
+    flex: 0 0 auto;
+    height: 28px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 232, 255, 0.4);
+    background: rgba(56, 232, 255, 0.07);
+    color: var(--hc-cyan);
+    font-family: var(--hc-display);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.casino-view-container .hc-shop:hover {
+    background: rgba(56, 232, 255, 0.16);
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.3);
+}
+
+.casino-view-container .hc-footer-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.casino-view-container .hc-log-btn {
+    appearance: none;
+    flex: 0 0 auto;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--hc-dim);
+    font-family: var(--hc-display);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1;
+    transition: all 0.18s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.casino-view-container .hc-log-btn svg {
+    display: block;
+    opacity: 0.8;
+    transition: opacity 0.18s ease;
+}
+
+.casino-view-container .hc-log-btn:hover {
+    color: var(--hc-text);
+    border-color: rgba(255, 225, 77, 0.45);
+    background: rgba(255, 225, 77, 0.08);
+    box-shadow: 0 0 10px rgba(255, 225, 77, 0.2);
+}
+
+.casino-view-container .hc-log-btn:hover svg {
+    opacity: 1;
+    stroke: #ffe14d;
+}
+
+.casino-view-container .hc-log {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: right;
+}
+
+.casino-view-container .hc-log.is-clickable {
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+}
+
+.casino-view-container .hc-log.is-clickable:hover {
+    opacity: 1;
+}
+
+.casino-view-container .hc-log.is-clickable:hover .hc-log-row {
+    color: var(--hc-text);
+}
+
+.casino-view-container .hc-log-row {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--hc-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: hc-log-in 0.35s ease-out;
+}
+
+.casino-view-container .hc-log-row[data-tier] {
+    color: currentColor;
+    opacity: 0.85;
+}
+
+@keyframes hc-log-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 0.85;
+        transform: none;
+    }
+}
+
+/* ------------------------------------------------------------ overlays -- */
+
+.casino-view-container .hc-banner {
+    position: absolute;
+    top: 42%;
+    left: 0;
+    right: 0;
+    z-index: 8;
+    text-align: center;
+    font-family: var(--hc-display);
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.16em;
+    color: var(--hc-cyan);
+    text-shadow:
+        0 0 18px rgba(56, 232, 255, 0.8),
+        0 0 40px rgba(255, 77, 157, 0.5);
+    opacity: 0;
+    transform: scale(0.7);
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.casino-view-container .hc-banner.is-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.casino-view-container .hc-particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 1px;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    will-change: transform, opacity;
+}
+
+.casino-view-container .hc-particle.is-big {
+    width: 9px;
+    height: 9px;
+    margin: -4px 0 0 -4px;
+}
+
+.casino-view-container .hc-jackpot-word {
+    position: absolute;
+    inset: 0;
+    padding-bottom: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--hc-display);
+    font-weight: 700;
+    font-size: 34px;
+    letter-spacing: 0.12em;
+    color: var(--hc-t-jackpot);
+    text-shadow:
+        0 0 20px rgba(255, 225, 77, 0.9),
+        0 0 60px rgba(56, 232, 255, 0.6);
+    animation: hc-jackpot-word 1.5s ease-out forwards;
+}
+
+@keyframes hc-jackpot-word {
+    0% {
+        transform: scale(0.4);
+        opacity: 0;
+    }
+    18% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+    28% {
+        transform: scale(1);
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.08);
+    }
+}
+
+.casino-view-container .hc-panel.is-jackpot {
+    border-color: var(--hc-t-jackpot);
+    box-shadow:
+        0 0 0 1px rgba(255, 225, 77, 0.35),
+        0 0 60px rgba(255, 225, 77, 0.28),
+        0 22px 54px rgba(0, 0, 0, 0.62);
+}
+
+.casino-view-container .hc-panel.is-jackpot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, rgba(255, 225, 77, 0.3), transparent 65%);
+    animation: hc-flash 1.4s ease-out forwards;
+}
+
+@keyframes hc-flash {
+    0% {
+        opacity: 0.95;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.casino-view-container .hc-panel.hc-nudge {
+    animation: hc-nudge 0.3s ease;
+}
+
+@keyframes hc-nudge {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+/* tamper */
+.casino-view-container .hc-panel.is-tampered .hc-hud,
+.casino-view-container .hc-panel.is-tampered .hc-stage,
+.casino-view-container .hc-panel.is-tampered .hc-lever,
+.casino-view-container .hc-panel.is-tampered .hc-footer {
+    filter: grayscale(0.85) brightness(0.5);
+    pointer-events: none;
+}
+
+.casino-view-container .hc-tamper {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    cursor: pointer;
+    background:
+        repeating-linear-gradient(
+            180deg,
+            rgba(255, 42, 82, 0.09) 0px,
+            rgba(255, 42, 82, 0.09) 2px,
+            transparent 2px,
+            transparent 5px
+        ),
+        rgba(20, 4, 12, 0.86);
+}
+
+.casino-view-container .hc-tamper.is-visible {
+    display: flex;
+}
+
+.casino-view-container .hc-tamper-text {
+    font-family: var(--hc-mono);
+    font-size: 12px;
+    line-height: 1.65;
+    text-align: center;
+    color: #ff8aa5;
+    text-shadow: 0 0 14px rgba(255, 42, 82, 0.6);
+    animation: hc-tamper-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes hc-tamper-pulse {
+    0%,
+    100% {
+        opacity: 0.82;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* --------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .casino-view-container *,
+    .casino-view-container *::before,
+    .casino-view-container *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.05ms !important;
+    }
+}
+
+/* ============================================================================
+   Reward Shop Modal — RPG Market Stall Theme
+   ========================================================================== */
+
+.modal-container.hc-shop-modal-container .modal-bg {
+    background: rgba(5, 11, 24, 0.82) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.modal.hc-shop-modal {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 14px !important;
+    width: min(720px, 94vw) !important;
+    max-width: 720px !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+
+.modal.hc-shop-modal .modal-close-button {
+    display: none !important;
+}
+
+.modal.hc-shop-modal .modal-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+
+.hc-shop-root {
+    display: flex;
+    flex-direction: column;
+    max-height: 88vh;
+}
+
+.hc-shop-diorama {
+    flex-shrink: 0;
+}
+
+.hc-shop-panel {
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+
+    .hc-shop-root,
+    .hc-shop-root *,
+    .hc-shop-root *::before,
+    .hc-shop-root *::after {
+      box-sizing: border-box;
+    }
+
+    .hc-shop-root {
+      --hc-navy-deep: #0b1c3d;
+      --hc-navy-bg: #102754;
+      --hc-navy-card: #0d2047;
+      --hc-navy-slot: #081533;
+      --hc-border-slate: #3f639c;
+      --hc-border-frame: #cfe6ff;
+      --hc-gold: #f4c542;
+      --hc-gold-bright: #ffe17d;
+      --hc-cyan: #63d2ff;
+      --hc-emerald: #36cf7e;
+      --hc-text-main: #f3f7ff;
+      --hc-text-muted: #9eb8e2;
+
+      font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono", Menlo, Monaco, Consolas, system-ui, -apple-system, sans-serif;
+      color: var(--hc-text-main);
+      background: var(--hc-navy-bg);
+      border: 2.5px solid var(--hc-border-frame);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 20px 52px rgba(3, 9, 24, 0.72),
+        0 0 0 1px rgba(15, 36, 77, 0.9);
+      width: 100%;
+      max-width: 100%;
+      position: relative;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hc-shop-pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      shape-rendering: crispEdges;
+      display: block;
+    }
+
+    /* -------------------------------------------------------------------
+       1. TOP DIORAMA — PIXEL / RPG MARKET STALL SCENE
+       ------------------------------------------------------------------- */
+    .hc-shop-diorama {
+      position: relative;
+      height: 206px;
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #5cb9fa 0%, #7ccbff 68%, #9ad9ff 100%);
+      border-bottom: 3px solid #2b180b;
+    }
+
+    /* Pixel Sun */
+    .hc-shop-sun {
+      position: absolute;
+      top: 10px;
+      left: 36px;
+      width: 30px;
+      height: 30px;
+      z-index: 1;
+      animation: hc-shop-sun-pulse 4.5s ease-in-out infinite;
+    }
+
+    /* Drifting Pixel Clouds */
+    .hc-shop-cloud {
+      position: absolute;
+      z-index: 1;
+      opacity: 0.95;
+    }
+
+    .hc-shop-cloud-1 {
+      top: 12px;
+      left: 16%;
+      width: 52px;
+      height: 22px;
+      animation: hc-shop-cloud-drift 15s ease-in-out infinite alternate;
+    }
+
+    .hc-shop-cloud-2 {
+      top: 6px;
+      left: 62%;
+      width: 44px;
+      height: 18px;
+      animation: hc-shop-cloud-drift 20s ease-in-out infinite alternate-reverse;
+    }
+
+    .hc-shop-cloud-3 {
+      top: 22px;
+      right: 10%;
+      width: 48px;
+      height: 20px;
+      animation: hc-shop-cloud-drift 17s ease-in-out infinite alternate;
+    }
+
+    /* Pixel Treeline flanking stall */
+    .hc-shop-trees {
+      position: absolute;
+      bottom: 16px;
+      width: 180px;
+      height: 60px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .hc-shop-trees-left {
+      left: -6px;
+    }
+
+    .hc-shop-trees-right {
+      right: -6px;
+      transform: scaleX(-1);
+    }
+
+    /* Sandy Dirt Ground Edge */
+    .hc-shop-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18px;
+      z-index: 2;
+      background-color: #c99c62;
+      border-top: 2px solid #8a6435;
+      background-image:
+        radial-gradient(#9b703c 1.5px, transparent 1.5px),
+        radial-gradient(#b08249 1.5px, transparent 1.5px),
+        radial-gradient(#e0b77c 1.5px, transparent 1.5px);
+      background-size: 28px 14px, 20px 12px, 34px 16px;
+      background-position: 4px 4px, 14px 9px, 9px 3px;
+    }
+
+    /* Market Stall Structure */
+    .hc-shop-stall {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: 396px;
+      height: 172px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Striped Awning */
+    .hc-shop-awning {
+      position: relative;
+      width: 412px;
+      margin-left: -8px;
+      height: 32px;
+      z-index: 8;
+      flex-shrink: 0;
+    }
+
+    .hc-shop-awning-top {
+      height: 5px;
+      background: #1f6b3a;
+      border-top: 2px solid #154a28;
+      border-left: 2px solid #154a28;
+      border-right: 2px solid #154a28;
+    }
+
+    .hc-shop-awning-stripes {
+      height: 21px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #268c4a 0px,
+        #268c4a 26px,
+        #eef2e1 26px,
+        #eef2e1 52px
+      );
+      border-left: 2px solid #164f2b;
+      border-right: 2px solid #164f2b;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .hc-shop-awning-trim {
+      height: 6px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #a82c3a 0px,
+        #a82c3a 10px,
+        #731a25 10px,
+        #731a25 13px,
+        transparent 13px,
+        transparent 16px
+      );
+      filter: drop-shadow(0 2px 0 rgba(28, 12, 8, 0.45));
+    }
+
+    /* Stall Interior (Back Wall + Posts + Lanterns + Shelves) */
+    .hc-shop-interior {
+      position: relative;
+      flex: 1;
+      margin: 0 6px;
+      background-color: #4a2a19;
+      /* Crisp pixel wood/brick masonry texture */
+      background-image:
+        linear-gradient(180deg, rgba(24, 10, 4, 0.45) 0%, transparent 18%),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 11px,
+          #331b0e 11px,
+          #331b0e 13px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 26px,
+          rgba(38, 19, 9, 0.55) 26px,
+          rgba(38, 19, 9, 0.55) 28px
+        );
+      border-left: 8px solid #8c5529;
+      border-right: 8px solid #8c5529;
+      box-shadow:
+        inset 3px 0 0 #593215,
+        inset -3px 0 0 #593215,
+        -2px 0 0 #4a2810,
+        2px 0 0 #4a2810;
+    }
+
+    /* Glowing Hanging Lanterns */
+    .hc-shop-lantern {
+      position: absolute;
+      top: -1px;
+      width: 16px;
+      height: 24px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .hc-shop-lantern-left {
+      left: 10px;
+    }
+
+    .hc-shop-lantern-right {
+      right: 10px;
+    }
+
+    .hc-shop-lantern::before {
+      content: "";
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 212, 112, 0.62) 0%,
+        rgba(255, 152, 56, 0.25) 45%,
+        transparent 72%
+      );
+      animation: hc-shop-lantern-glow 3.2s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .hc-shop-lantern-right::before {
+      animation-delay: -1.4s;
+    }
+
+    /* Wooden Shelves */
+    .hc-shop-shelves {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 196px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      z-index: 7;
+    }
+
+    .hc-shop-shelf-row {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hc-shop-shelf-items {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      width: 100%;
+      padding: 0 12px;
+      height: 28px;
+    }
+
+    .hc-shop-shelf-plank {
+      width: 100%;
+      height: 6px;
+      background: #a86a38;
+      border-top: 2px solid #c9864f;
+      border-bottom: 2px solid #4d290f;
+      box-shadow: 0 3px 0 rgba(20, 9, 4, 0.45);
+      position: relative;
+    }
+
+    .hc-shop-shelf-plank::before,
+    .hc-shop-shelf-plank::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      width: 6px;
+      height: 6px;
+      background: #73421d;
+      border-bottom: 2px solid #3d200b;
+    }
+
+    .hc-shop-shelf-plank::before {
+      left: 10px;
+    }
+
+    .hc-shop-shelf-plank::after {
+      right: 10px;
+    }
+
+    .hc-shop-root .hc-shop-trinket-btn {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      border: none !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), filter 0.16s ease;
+    }
+
+    .hc-shop-trinket-btn svg {
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 2px 0 rgba(18, 8, 4, 0.7));
+    }
+
+    .hc-shop-trinket-btn:hover,
+    .hc-shop-trinket-btn:focus-visible,
+    .hc-shop-trinket-btn.hc-shop-trinket-active {
+      transform: translateY(-5px) scale(1.16);
+      filter: drop-shadow(0 0 7px rgba(255, 224, 112, 0.95));
+      outline: none;
+    }
+
+    .hc-shop-trinket-btn.hc-shop-trinket-bought {
+      animation: hc-shop-trinket-pop 0.65s ease;
+    }
+
+    /* Wooden Counter Front */
+    .hc-shop-counter {
+      position: relative;
+      height: 44px;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 8;
+      background-color: #9e6132;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 16px,
+        #7d4921 16px,
+        #7d4921 18px
+      );
+      border-left: 2px solid #47240c;
+      border-right: 2px solid #47240c;
+      border-bottom: 4px solid #4d290f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 16px 2px;
+      box-shadow: 0 3px 0 rgba(35, 17, 7, 0.45);
+    }
+
+    .hc-shop-counter::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -4px;
+      right: -4px;
+      height: 7px;
+      background: #c7854a;
+      border-top: 2px solid #e6aa70;
+      border-bottom: 2px solid #6b3c18;
+      border-left: 2px solid #522c10;
+      border-right: 2px solid #522c10;
+    }
+
+    .hc-shop-counter-emblem {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 0 rgba(40, 18, 6, 0.6));
+    }
+
+    .hc-shop-signboard {
+      position: relative;
+      background: #deb074;
+      border: 2.5px solid #593014;
+      border-radius: 5px;
+      padding: 4px 16px;
+      box-shadow:
+        inset 0 1px 0 #f5d29c,
+        inset 0 -2px 0 #ba8649,
+        0 2px 0 rgba(35, 16, 6, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hc-shop-signboard::before,
+    .hc-shop-signboard::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 2px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #fff4cf 0px,
+        #fff4cf 2px,
+        transparent 2px,
+        transparent 8px
+      );
+    }
+
+    .hc-shop-signboard::before {
+      top: 2px;
+    }
+
+    .hc-shop-signboard::after {
+      bottom: 2px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #f28f3b 0px,
+        #f28f3b 2px,
+        transparent 2px,
+        transparent 8px
+      );
+    }
+
+    .hc-shop-signboard-text {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #361907;
+      line-height: 1.1;
+      padding: 2px 0;
+      white-space: nowrap;
+    }
+
+    /* Original Hooded Merchant Cat Sprite */
+    .hc-shop-root .hc-shop-merchant {
+      position: absolute;
+      right: 52px;
+      bottom: 18px;
+      width: 58px;
+      height: 58px;
+      z-index: 9;
+      cursor: pointer;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      transition: transform 0.15s ease;
+    }
+
+    .hc-shop-merchant:focus-visible {
+      outline: 2px solid var(--hc-gold);
+      border-radius: 8px;
+    }
+
+    .hc-shop-merchant-sprite {
+      width: 100%;
+      height: 100%;
+      animation: hc-shop-merchant-idle 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 3px 0 rgba(16, 26, 14, 0.45));
+    }
+
+    .hc-shop-merchant.hc-shop-merchant-happy .hc-shop-merchant-sprite {
+      animation: hc-shop-merchant-hop 0.45s ease-in-out 2;
+    }
+
+    .hc-shop-merchant-eyes {
+      transform-origin: center 50%;
+      animation: hc-shop-blink 4.6s infinite;
+    }
+
+    /* Reactive RPG Pixel Speech Bubble */
+    .hc-shop-speech {
+      position: absolute;
+      right: 16px;
+      bottom: 84px;
+      max-width: 224px;
+      min-width: 132px;
+      background: #ffffff;
+      color: #172033;
+      border: 2.5px solid #1b2438;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      z-index: 10;
+      box-shadow:
+        0 3px 0 rgba(15, 23, 42, 0.35),
+        inset 0 -2px 0 #dfe8f7;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .hc-shop-speech::before {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      right: 54px;
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 9px solid #1b2438;
+    }
+
+    .hc-shop-speech::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      right: 56px;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 7px solid #ffffff;
+    }
+
+    .hc-shop-speech.hc-shop-speech-happy {
+      background: #f0fff5;
+      border-color: #187a46;
+      color: #0e4a2a;
+    }
+
+    .hc-shop-speech.hc-shop-speech-happy::before {
+      border-top-color: #187a46;
+    }
+
+    .hc-shop-speech.hc-shop-speech-happy::after {
+      border-top-color: #f0fff5;
+    }
+
+    .hc-shop-speech.hc-shop-speech-warn {
+      background: #fff7f2;
+      border-color: #8c3c2b;
+      color: #5e2216;
+    }
+
+    .hc-shop-speech.hc-shop-speech-warn::before {
+      border-top-color: #8c3c2b;
+    }
+
+    .hc-shop-speech.hc-shop-speech-warn::after {
+      border-top-color: #fff7f2;
+    }
+
+    .hc-shop-speech.hc-shop-speech-pop {
+      animation: hc-shop-bubble-pop 0.22s ease;
+    }
+
+    /* -------------------------------------------------------------------
+       2. BOTTOM PANEL — RPG SHOP MENU (NAVY FRAME)
+       ------------------------------------------------------------------- */
+    .hc-shop-panel {
+      background: linear-gradient(180deg, #133069 0%, #0d214a 100%);
+      padding: 18px 20px 22px;
+      box-shadow: inset 0 2px 0 rgba(132, 184, 255, 0.16);
+      position: relative;
+    }
+
+    /* Header Row */
+    .hc-shop-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hc-shop-title-group {
+      min-width: 0;
+    }
+
+    .hc-shop-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 2px 0 #07132e;
+      line-height: 1.2;
+    }
+
+    .hc-shop-subtitle {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--hc-text-muted);
+      line-height: 1.35;
+    }
+
+    .hc-shop-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Live Currency Balance Pill with Shimmer */
+    .hc-shop-balance-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #0b1c3f 0%, #08142e 100%);
+      border: 2px solid #4975ba;
+      box-shadow:
+        inset 0 1px 0 rgba(168, 214, 255, 0.2),
+        0 2px 6px rgba(4, 10, 26, 0.45);
+      overflow: hidden;
+    }
+
+    .hc-shop-balance-pill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(148, 224, 255, 0.22) 50%,
+        transparent 100%
+      );
+      animation: hc-shop-shimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hc-shop-balance-pill.hc-shop-balance-spend {
+      animation: hc-shop-pill-bump 0.35s ease;
+      border-color: var(--hc-gold);
+    }
+
+    .hc-shop-balance-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .hc-shop-balance-value {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .hc-shop-balance-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #8fd9ff;
+      line-height: 1;
+    }
+
+    /* Back / Close Button */
+    .hc-shop-close-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: #eef5ff;
+      background: linear-gradient(180deg, #1b3b78 0%, #122a59 100%);
+      border: 2px solid #5177b5;
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(180, 212, 255, 0.18), 0 2px 0 #071430;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .hc-shop-close-btn:hover {
+      background: linear-gradient(180deg, #244b94 0%, #17346e 100%);
+      border-color: #7ca7eb;
+    }
+
+    .hc-shop-close-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hc-shop-close-btn:focus-visible {
+      outline: 2px solid var(--hc-gold);
+      outline-offset: 2px;
+    }
+
+    /* Category Filter Tabs */
+    .hc-shop-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .hc-shop-tab {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #d6e6ff;
+      background: linear-gradient(180deg, #142f66 0%, #0e224d 100%);
+      border: 2px solid #395c94;
+      border-radius: 9px;
+      padding: 7px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(160, 200, 255, 0.12);
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .hc-shop-tab:hover {
+      border-color: #6b96d9;
+      background: linear-gradient(180deg, #1b3d80 0%, #132c61 100%);
+    }
+
+    .hc-shop-tab:focus-visible {
+      outline: 2px solid var(--hc-gold);
+      outline-offset: 2px;
+    }
+
+    .hc-shop-tab.hc-shop-tab-active {
+      border-color: var(--hc-gold);
+      color: var(--hc-gold);
+      background: linear-gradient(180deg, #243a69 0%, #192b52 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 125, 0.22),
+        0 0 12px rgba(244, 197, 66, 0.22);
+    }
+
+    .hc-shop-tab-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(6, 16, 38, 0.55);
+      color: #9eb8e2;
+    }
+
+    .hc-shop-tab.hc-shop-tab-active .hc-shop-tab-count {
+      background: rgba(244, 197, 66, 0.16);
+      color: var(--hc-gold-bright);
+    }
+
+    /* Reward Cards Grid */
+    .hc-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .hc-shop-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #102652 0%, #0b1c40 100%);
+      border: 2px solid #35588f;
+      box-shadow:
+        inset 0 1px 0 rgba(154, 196, 255, 0.13),
+        0 4px 10px rgba(4, 10, 26, 0.35);
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .hc-shop-card:hover,
+    .hc-shop-card.hc-shop-card-highlight {
+      border-color: var(--hc-gold);
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 232, 150, 0.22),
+        0 6px 16px rgba(4, 10, 26, 0.48),
+        0 0 0 1px rgba(244, 197, 66, 0.25);
+    }
+
+    .hc-shop-card.hc-shop-card-unaffordable {
+      background: linear-gradient(180deg, #0d1f42 0%, #091633 100%);
+      border-color: #26406b;
+    }
+
+    .hc-shop-card.hc-shop-card-unaffordable:hover {
+      border-color: #516b94;
+      transform: none;
+      box-shadow: inset 0 1px 0 rgba(154, 196, 255, 0.08);
+    }
+
+    .hc-shop-card.hc-shop-card-purchased {
+      border-color: var(--hc-emerald);
+      box-shadow:
+        inset 0 1px 0 rgba(120, 255, 180, 0.26),
+        0 0 16px rgba(54, 207, 126, 0.28);
+    }
+
+    .hc-shop-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .hc-shop-icon-slot {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: radial-gradient(circle at 50% 35%, #163266 0%, #081533 100%);
+      border: 2px solid #2e4e85;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 5px rgba(3, 9, 24, 0.7);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .hc-shop-card:hover .hc-shop-icon-slot,
+    .hc-shop-card.hc-shop-card-highlight .hc-shop-icon-slot {
+      border-color: #6b9ce6;
+    }
+
+    .hc-shop-card.hc-shop-card-unaffordable .hc-shop-icon-slot svg {
+      opacity: 0.62;
+      filter: saturate(0.65);
+    }
+
+    .hc-shop-icon-slot svg {
+      width: 32px;
+      height: 32px;
+      transition: transform 0.18s ease;
+    }
+
+    .hc-shop-card:hover .hc-shop-icon-slot svg {
+      transform: scale(1.08);
+    }
+
+    .hc-shop-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hc-shop-card-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hc-shop-card-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #f4f8ff;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .hc-shop-card.hc-shop-card-unaffordable .hc-shop-card-name {
+      color: #b4c6e3;
+    }
+
+    .hc-shop-card-cat {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #84a7db;
+      background: rgba(15, 36, 77, 0.9);
+      border: 1px solid #2b4a7d;
+      border-radius: 5px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+
+    .hc-shop-card-desc {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      color: var(--hc-text-muted);
+      line-height: 1.38;
+    }
+
+    .hc-shop-card.hc-shop-card-unaffordable .hc-shop-card-desc {
+      color: #768fb8;
+    }
+
+    .hc-shop-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(71, 110, 173, 0.32);
+    }
+
+    /* Cost Badge */
+    .hc-shop-cost-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #071430;
+      border: 1.5px solid #2e4e85;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #8ce0ff;
+    }
+
+    .hc-shop-card.hc-shop-card-unaffordable .hc-shop-cost-badge {
+      border-color: #4f3142;
+      background: #171226;
+      color: #e38c8c;
+    }
+
+    .hc-shop-cost-badge svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Redeem Button States */
+    .hc-shop-redeem-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .hc-shop-root .hc-shop-redeem-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 2px solid #fff0a8 !important;
+      background: linear-gradient(180deg, #ffdc66 0%, #e6a820 100%) !important;
+      color: #211403 !important;
+      text-shadow: none !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 3px 0 #8c5c04 !important;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.14s ease, background 0.16s ease;
+    }
+
+    .hc-shop-root .hc-shop-redeem-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .hc-shop-root .hc-shop-redeem-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 1px 0 #8c5c04 !important;
+    }
+
+    .hc-shop-root .hc-shop-redeem-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* Unaffordable Disabled State */
+    .hc-shop-root .hc-shop-redeem-btn:disabled {
+      cursor: not-allowed;
+      background: #132345 !important;
+      border-color: #2a406b !important;
+      color: #627ba6 !important;
+      box-shadow: none !important;
+    }
+
+    /* Purchased Confirmation Flash State */
+    .hc-shop-root .hc-shop-redeem-btn.hc-shop-btn-purchased,
+    .hc-shop-root .hc-shop-redeem-btn.hc-shop-btn-purchased:disabled {
+      cursor: default;
+      background: linear-gradient(180deg, #43db88 0%, #1da65c 100%) !important;
+      border-color: #b8ffd6 !important;
+      color: #ffffff !important;
+      text-shadow: 0 1px 0 #0d5930 !important;
+      box-shadow:
+        0 3px 0 #0e6134,
+        0 0 14px rgba(54, 207, 126, 0.5) !important;
+    }
+
+    /* Floating Coin-Spend Feedback Particle */
+    .hc-shop-spend-float {
+      position: absolute;
+      right: 6px;
+      top: -8px;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(10, 22, 50, 0.94);
+      border: 1.5px solid var(--hc-gold);
+      color: var(--hc-gold-bright);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 20;
+      animation: hc-shop-float-up 1.15s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    /* Empty State (e.g., Affordable tab at 0 Crystals) */
+    .hc-shop-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: 10px;
+      background: rgba(7, 19, 44, 0.72);
+      border: 2px dashed #32538a;
+      color: var(--hc-text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hc-shop-empty strong {
+      display: block;
+      color: #e6f0ff;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    /* -------------------------------------------------------------------
+       3. RESPONSIVE MOBILE MODE (<= 520px container OR .hc-shop-mobile)
+       ------------------------------------------------------------------- */
+    .hc-shop-root.hc-shop-mobile .hc-shop-diorama {
+      height: 142px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-sun {
+      top: 5px;
+      left: 10px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-cloud-1 {
+      top: 5px;
+      left: 26%;
+      width: 36px;
+      height: 15px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-cloud-2 {
+      display: none;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-cloud-3 {
+      top: 6px;
+      right: 12px;
+      width: 34px;
+      height: 14px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-trees {
+      width: 84px;
+      height: 36px;
+      bottom: 10px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-ground {
+      height: 12px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-stall {
+      width: 92%;
+      max-width: 332px;
+      height: 122px;
+      bottom: 9px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-awning {
+      width: calc(100% + 10px);
+      margin-left: -5px;
+      height: 22px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-awning-top {
+      height: 3px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-awning-stripes {
+      height: 14px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #268c4a 0px,
+        #268c4a 18px,
+        #eef2e1 18px,
+        #eef2e1 36px
+      );
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-awning-trim {
+      height: 5px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-interior {
+      margin: 0 4px;
+      border-left-width: 6px;
+      border-right-width: 6px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-lantern {
+      width: 12px;
+      height: 18px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-lantern-left {
+      left: 5px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-lantern-right {
+      right: 5px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-shelves {
+      top: 5px;
+      left: 24px;
+      transform: none;
+      width: 138px;
+      gap: 7px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-shelf-items {
+      height: 21px;
+      padding: 0 6px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-shelf-plank {
+      height: 5px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-trinket-btn {
+      width: 22px;
+      height: 22px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-trinket-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-counter {
+      height: 32px;
+      padding: 5px 10px 1px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-counter::before {
+      height: 5px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-counter-emblem {
+      width: 20px;
+      height: 20px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-signboard {
+      padding: 2px 10px;
+      border-width: 2px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-signboard-text {
+      font-size: 10px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-merchant {
+      right: 28px;
+      bottom: 39px;
+      width: 44px;
+      height: 44px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-speech {
+      top: 6px;
+      bottom: auto;
+      right: 8px;
+      max-width: 170px;
+      min-width: 106px;
+      padding: 4px 8px;
+      font-size: 10px;
+      border-width: 2px;
+      border-radius: 8px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-speech::before {
+      right: 34px;
+      bottom: -8px;
+      border-left-width: 6px;
+      border-right-width: 6px;
+      border-top-width: 8px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-speech::after {
+      right: 36px;
+      bottom: -5px;
+      border-left-width: 4px;
+      border-right-width: 4px;
+      border-top-width: 6px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-panel {
+      padding: 14px 12px 16px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-header {
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-title {
+      font-size: 18px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-subtitle {
+      font-size: 11.5px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-header-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-tabs {
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-tab {
+      font-size: 11.5px;
+      padding: 6px 9px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-card {
+      padding: 11px;
+      gap: 10px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-icon-slot {
+      width: 42px;
+      height: 42px;
+    }
+
+    .hc-shop-root.hc-shop-mobile .hc-shop-icon-slot svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    /* -------------------------------------------------------------------
+       4. ANIMATIONS
+       ------------------------------------------------------------------- */
+    @keyframes hc-shop-cloud-drift {
+      0% { transform: translateX(-26px); }
+      100% { transform: translateX(34px); }
+    }
+
+    @keyframes hc-shop-sun-pulse {
+      0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 232, 117, 0.45)); opacity: 0.94; }
+      50% { filter: drop-shadow(0 0 11px rgba(255, 232, 117, 0.95)); opacity: 1; }
+    }
+
+    @keyframes hc-shop-lantern-glow {
+      0% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.94); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    @keyframes hc-shop-merchant-idle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes hc-shop-merchant-hop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-8px) scale(1.04); }
+    }
+
+    @keyframes hc-shop-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.15); }
+    }
+
+    @keyframes hc-shop-bubble-pop {
+      0% { transform: scale(0.93); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes hc-shop-shimmer {
+      0%, 62% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    @keyframes hc-shop-pill-bump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes hc-shop-trinket-pop {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(1.28); filter: drop-shadow(0 0 10px #5bffaa); }
+      70% { transform: translateY(-3px) scale(1.1); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes hc-shop-float-up {
+      0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+      18% { opacity: 1; transform: translateY(-8px) scale(1.05); }
+      80% { opacity: 1; transform: translateY(-26px) scale(1); }
+      100% { opacity: 0; transform: translateY(-36px) scale(0.95); }
+    }
+  
+
+/* ============================================================================
+   Habit Casino — Spin Earned Toast Notification
+   ========================================================================== */
+
+.habit-casino-spin-toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    max-width: 380px;
+    width: calc(100vw - 40px);
+}
+
+@media (max-width: 600px) {
+    .habit-casino-spin-toast-container {
+        top: 14px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: 100%;
+    }
+}
+
+.habit-casino-spin-toast {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(30, 17, 54, 0.96) 0%, rgba(18, 10, 31, 0.98) 100%);
+    border: 1px solid rgba(255, 215, 77, 0.45);
+    box-shadow:
+        0 0 0 1px rgba(255, 77, 157, 0.25),
+        0 0 24px rgba(255, 215, 77, 0.22),
+        0 12px 32px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f5f0ff;
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", "Consolas", system-ui, sans-serif;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    animation: hcToastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.habit-casino-spin-toast:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 215, 77, 0.75);
+    box-shadow:
+        0 0 0 1px rgba(255, 77, 157, 0.4),
+        0 0 30px rgba(255, 215, 77, 0.35),
+        0 16px 36px rgba(0, 0, 0, 0.8);
+}
+
+.habit-casino-spin-toast.hc-toast-exit {
+    animation: hcToastSlideOut 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+    pointer-events: none;
+}
+
+@keyframes hcToastSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.94);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes hcToastSlideOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.92);
+    }
+}
+
+.habit-casino-spin-toast .hc-toast-icon {
+    font-size: 24px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px rgba(255, 215, 77, 0.6));
+    animation: hcToastPulse 2s ease-in-out infinite;
+}
+
+@keyframes hcToastPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+
+.habit-casino-spin-toast .hc-toast-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.habit-casino-spin-toast .hc-toast-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ffe14d 0%, #ff7cb8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.habit-casino-spin-toast .hc-toast-sub {
+    font-size: 11px;
+    color: #b8a7dc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.habit-casino-spin-toast .hc-toast-action {
+    background: linear-gradient(135deg, #ff4d9d 0%, #7928ca 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 8px !important;
+    padding: 5px 11px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.8px !important;
+    text-transform: uppercase !important;
+    cursor: pointer !important;
+    box-shadow: 0 0 12px rgba(255, 77, 157, 0.4) !important;
+    transition: filter 0.15s ease, transform 0.15s ease !important;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+}
+
+.habit-casino-spin-toast .hc-toast-action:hover {
+    filter: brightness(1.2) !important;
+    transform: scale(1.04) !important;
+    box-shadow: 0 0 16px rgba(255, 77, 157, 0.6) !important;
+}
+
+.habit-casino-spin-toast .hc-toast-close {
+    background: transparent !important;
+    border: none !important;
+    color: #8f7ea8 !important;
+    padding: 2px 4px !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    transition: color 0.15s ease !important;
+    flex-shrink: 0;
+}
+
+.habit-casino-spin-toast .hc-toast-close:hover {
+    color: #ffffff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .habit-casino-spin-toast {
+        animation: none !important;
+        transition: none !important;
+    }
+    .habit-casino-spin-toast .hc-toast-icon {
+        animation: none !important;
+    }
+}
+
+
+
+
